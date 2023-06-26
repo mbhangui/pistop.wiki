@@ -25,15 +25,15 @@ needs to use TCP/IP port connected to port 5555, with fd 6 reading from
 the network and fd 7 writing to the network. This can be easily done by
 using tcpclient(1). **pistopclient** must be run under root if it has to
 start/stop system services. It will look for a script named
-**pistopstart** under $HOME/.pistop directory. If this script is not
+**pistopstart** under \$HOME/.pistop directory. If this script is not
 found, it will use **pistopstart** script in /usr/libexec/pistop. The
 default **pistopstart** script starts/stops autofs and mpd service on
 startup/shutdown and additionally mounts NFS/samba shares.
 **pistopstart** script expects either *start* or *stop* arguments. If
-you have the script/program in $HOME/.pistop it will get updated with
+you have the script/program in \$HOME/.pistop it will get updated with
 the latest script in /usr/libexec/pistop. To prevent your script from
 getting automatically upgraded, create a file named
-*.pistopstart.noovewrite* in /usr/libexec/pistop directory.
+*.pistopstart.noovewrite* in \$HOME/.pistop directory.
 
 You can have **pistopserver** and **pistopclient** to be automatically
 started on bootup by creating appropriate configuration in rc,
@@ -50,7 +50,7 @@ systemd(1) or as a supervised service under svscan(8). You can use
     Create a supervised service for pistopclient on all satellite hosts
     create_service --servicedir=/service --service_name=fserver   --user=pi --host=192.168.1.100 --port=5555 --add-service
 
-If you have your own custom script in $HOME/.pistop directory and don't
+If you have your own custom script in \$HOME/.pistop directory and don't
 require root privileges to stop/start your services, you can edit
 */service/fclient/variables/USER* and restart **fclient** supervised
 service.
@@ -66,7 +66,8 @@ This is what you need to do
 
     1. run pistopserver on the host having the mpd database under tcpserver(1)
        tcpserver -vDHRo 0 5555 /usr/libexec/pistop/pistopserver
-    2. run pistopclient on all clients
+    2. run pistopclient on all clients with IP of the above tcpserver host as
+       ipaddr
        tcpclient -vDHR -t 300 ipaddr 5555 /usr/libexec/pistop/pistopclient
 
 # SEE ALSO
