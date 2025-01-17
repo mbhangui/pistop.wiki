@@ -20,20 +20,27 @@ section EXAMPLE.
 **pistopserver** needs to be run with fd 0 and 1 connected to some
 TCP/IP port. This can be done using **tcpserver**(1), **xinetd**(1). It
 can be any unused port, but having a port greater than 1024 will allow
-**pistopserver** to be run as non-root user. Similarly **pistopserver**
-needs to use TCP/IP port connected to port 5555, with fd 6 reading from
-the network and fd 7 writing to the network. This can be easily done by
-using tcpclient(1). **pistopclient** must be run under root if it has to
-start/stop system services. It will look for a script named
-**pistopstart** under \$HOME/.pistop directory. If this script is not
-found, it will use **pistopstart** script in /usr/libexec/pistop. The
+**pistopserver** to be run as non-root user. Similarly **pistopclient**
+needs to be connected to some TCP/IP port, with fd 6 reading from the
+network and fd 7 writing to the network. This can be easily done by
+using **tcpclient**(1). **pistopclient** must be run under root if it
+has to start/stop system services. It will look for a script named
+**pistopstart** under *\$HOME/.pistop* directory. If this script is not
+found, it will use **pistopstart** script in */usr/libexec/pistop*. The
 default **pistopstart** script starts/stops autofs and mpd service on
 startup/shutdown and additionally mounts NFS/samba shares.
-**pistopstart** script expects either *start* or *stop* arguments. If
-you have the script/program in \$HOME/.pistop it will get updated with
-the latest script in /usr/libexec/pistop. To prevent your script from
-getting automatically upgraded, create a file named
-*.pistopstart.noovewrite* in \$HOME/.pistop directory.
+**pistopstart** script expects either **start** or **stop** arguments.
+If you have the script/program in *\$HOME/.pistop* it will get updated
+with the latest script in */usr/libexec/pistop*. To prevent your script
+from getting automatically upgraded, create a file named
+*.pistopstart.noovewrite* in *\$HOME/.pistop* directory. **pistopstart**
+scripts executes the following user defined scripts (if present) during
+mount and unmount of NFS/samba shares
+
+    1. $HOME/.pistop/pre_mount    - before auto-mounting a share
+    2. $HOME/.pistop/post_mount   - after  auto-mounting a share
+    3. $HOME/.pistop/pre_unmount  - before unmounting an auto-mounted share
+    4. $HOME/.pistop/post_unmount - after  unmounting an auto-mounted share
 
 You can have **pistopserver** and **pistopclient** to be automatically
 started on bootup by creating appropriate configuration in rc,
@@ -65,10 +72,14 @@ clients to shutdown, you can use **pistopserver** and **pistopclient**.
 This is what you need to do
 
     1. run pistopserver on the host having the mpd database under tcpserver(1)
-       tcpserver -vDHRo 0 5555 /usr/libexec/pistop/pistopserver
+
+       $ tcpserver -vDHRo 0 5555 /usr/libexec/pistop/pistopserver
+
     2. run pistopclient on all clients with IP of the above tcpserver host as
-       ipaddr
-       tcpclient -vDHR -t 300 ipaddr 5555 /usr/libexec/pistop/pistopclient
+       ipaddr. Run this with root privileges so that it can start/stop
+       system services
+
+       $ sudo tcpclient -vDHR -t 300 ipaddr 5555 /usr/libexec/pistop/pistopclient
 
 # SEE ALSO
 [pistopclient(1)](https://github.com/mbhangui/pistop/wiki/pistopclient.1),
